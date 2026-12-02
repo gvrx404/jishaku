@@ -36,6 +36,12 @@ if /i not "%push_url%"=="%repo%" (
     goto failed
 )
 
+git rev-parse -q --verify MERGE_HEAD >nul 2>&1
+if not errorlevel 1 (
+    echo A merge is already in progress. Resolve and commit it before running this script again.
+    goto failed
+)
+
 git add --all
 if errorlevel 1 goto failed
 
@@ -44,13 +50,28 @@ if errorlevel 2 goto failed
 if errorlevel 1 (
     git var GIT_AUTHOR_IDENT >nul 2>&1
     if errorlevel 1 (
-        git -c user.name=gvrx404 -c user.email=gvrx404@users.noreply.github.com commit -m "Update custom Jishaku"
+        git -c user.name=gvrx404 -c user.email=113084091+gvrx404@users.noreply.github.com commit -m "Update custom Jishaku"
     ) else (
         git commit -m "Update custom Jishaku"
     )
     if errorlevel 1 goto failed
 )
 
+git ls-remote --exit-code "%repo%" refs/heads/main >nul
+if errorlevel 3 goto failed
+if errorlevel 2 goto push_main
+if errorlevel 1 goto failed
+
+git fetch "%repo%" refs/heads/main
+if errorlevel 1 goto failed
+
+git -c user.name=gvrx404 -c user.email=113084091+gvrx404@users.noreply.github.com merge --no-edit --allow-unrelated-histories FETCH_HEAD
+if errorlevel 1 (
+    echo Review git status. Resolve and commit any merge conflicts, then rerun this script.
+    goto failed
+)
+
+:push_main
 git push origin HEAD:refs/heads/main
 if errorlevel 1 goto failed
 
