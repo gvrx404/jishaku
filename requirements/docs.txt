@@ -1,2 +1,0 @@
-Sphinx >= 4.4.0
-sphinxcontrib-asyncio >= 0.3.0
